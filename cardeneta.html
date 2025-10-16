@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caderneta de Vacinação</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --roxo-principal: #4F0C5C;
+            --roxo-claro: #6a1b7a;
+            --branco: #ffffff;
+        }
+
+        /* Estilização do cabeçalho das cards */
+        .card-header {
+            background-color: var(--roxo-principal) !important;
+            border-bottom: none;
+        }
+
+        /* Estilização dos botões */
+        .botao button {
+            background-color: var(--roxo-principal);
+            color: var(--branco);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .botao button:hover {
+            background-color: var(--roxo-claro);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .botao button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Estilização das tabelas */
+        .table {
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: var(--roxo-principal);
+            color: var(--branco);
+            border: none;
+            font-weight: 500;
+            padding: 12px 8px;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(79, 12, 92, 0.05);
+        }
+
+        /* Estilização dos inputs */
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--roxo-principal);
+            box-shadow: 0 0 0 0.2rem rgba(79, 12, 92, 0.25);
+        }
+
+        /* Estilização dos selects quando aplicada */
+        .form-select option[value="2"] {
+            color: #198754;
+            font-weight: 500;
+        }
+
+        .form-select option[value="1"] {
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        /* Título principal */
+        h1 {
+            color: var(--roxo-principal);
+            font-weight: 600;
+        }
+
+        /* Subtítulos */
+        .h5.text-muted {
+            color: var(--roxo-principal) !important;
+            font-weight: 500;
+        }
+
+        /* Cards */
+        .card {
+            border: 1px solid rgba(79, 12, 92, 0.1);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-header h2 {
+            font-weight: 600;
+        }
+
+        /* Status visual */
+        .status-pendente {
+            color: #dc3545;
+            font-weight: 500;
+        }
+
+        .status-aplicada {
+            color: #198754;
+            font-weight: 500;
+        }
+
+        /* Alertas */
+        .alert-success {
+            background-color: rgba(25, 135, 84, 0.1);
+            border-color: rgba(25, 135, 84, 0.3);
+            color: #198754;
+        }
+
+        /* Responsividade adicional */
+        @media (max-width: 768px) {
+            .table-responsive {
+                border-radius: 8px;
+            }
+            
+            .botao button {
+                width: 100%;
+                padding: 14px 20px;
+            }
+        }
+
+        /* Efeitos visuais suaves */
+        .container {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .spinner-border {
+            color: var(--roxo-principal);
+        }
+    </style>
+</head>
+<body>
+    <div class="container my-4">
+        <h1 class="text-center mb-4">Caderneta de Vacinação</h1>
+        
+        <!-- Alertas -->
+        <div id="alertContainer"></div>
+
+        <!-- Cães - Obrigatórias -->
+        <div class="card mb-4">
+            <div class="card-header text-white">
+                <h2 class="h4 mb-0"><i class="bi bi-heart-pulse"></i> Vacinas para Cães</h2>
+            </div>
+            <div class="card-body">
+                <h3 class="h5 text-muted mb-3">Obrigatórias</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" width="40%">Vacina</th>
+                                <th scope="col" width="30%">Data</th>
+                                <th scope="col" width="30%">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCaes">
+                            <tr>
+                                <td>V10 ou V8</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="v10"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="v10">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Cinomose</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="cinomose"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="cinomose">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Hepatite infecciosa canina (Adenovírus tipo 1)</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="hepatite"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="hepatite">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tosse dos canis (Adenovírus tipo 2)</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="tosse"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="tosse">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Parainfluenza</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="parainfluenza"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="parainfluenza">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Parvovirose</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="parvovirose"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="parvovirose">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Coronavirose (V10)</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="coronavirose"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="coronavirose">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Leptospirose</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="leptospirose"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="leptospirose">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Antirrábica</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="antirrabica_caes"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="antirrabica_caes">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gatos - Obrigatórias -->
+        <div class="card mb-4">
+            <div class="card-header text-white">
+                <h2 class="h4 mb-0"><i class="bi bi-heart"></i> Vacinas para Gatos</h2>
+            </div>
+            <div class="card-body">
+                <h3 class="h5 text-muted mb-3">Obrigatórias</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" width="40%">Vacina</th>
+                                <th scope="col" width="30%">Data</th>
+                                <th scope="col" width="30%">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaGatos">
+                            <tr>
+                                <td>V3, V4 ou V5</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="v3_v4_v5"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="v3_v4_v5">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Panleucopenia</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="panleucopenia"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="panleucopenia">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Rinotraqueíte viral felina (Herpesvírus)</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="rinotraqueite"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="rinotraqueite">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Calicivirose</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="calicivirose"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="calicivirose">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Clamidiose (V4 e V5)</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="clamidiose"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="clamidiose">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Leucemia felina (FeLV)</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="leucemia"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="leucemia">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Antirrábica</td>
+                                <td><input type="date" class="form-control form-control-sm" data-vacina="antirrabica_gatos"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" data-vacina="antirrabica_gatos">
+                                        <option value="pendente">Pendente ✗</option>
+                                        <option value="aplicada">Aplicada ✓</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Carregando...</span>
+            </div>
+            <p class="mt-2">Salvando dados...</p>
+        </div>
+
+        <!-- Botão de Salvar -->
+        <div class="text-center">
+            <div class="botao">
+                <button type="button" class="btn-salvar" onclick="salvarDados()">Salvar Caderneta</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dados da caderneta
+        let cadernetaData = {
+            caes: {},
+            gatos: {}
+        };
+
+        // Inicializar a aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarDados();
+            
+            // Adicionar event listeners para atualização em tempo real
+            document.querySelectorAll('select, input[type="date"]').forEach(element => {
+                element.addEventListener('change', function() {
+                    salvarLocalStorage();
+                });
+            });
+        });
+
+        // Salvar dados no localStorage
+        function salvarLocalStorage() {
+            const dados = coletarDados();
+            localStorage.setItem('cadernetaVacinacao', JSON.stringify(dados));
+        }
+
+        // Carregar dados do localStorage
+        function carregarDados() {
+            const dadosSalvos = localStorage.getItem('cadernetaVacinacao');
+            if (dadosSalvos) {
+                const dados = JSON.parse(dadosSalvos);
+                
+                // Preencher dados dos cães
+                Object.keys(dados.caes).forEach(vacina => {
+                    const inputDate = document.querySelector(`input[data-vacina="${vacina}"]`);
+                    const selectStatus = document.querySelector(`select[data-vacina="${vacina}"]`);
+                    
+                    if (inputDate && dados.caes[vacina].data) {
+                        inputDate.value = dados.caes[vacina].data;
+                    }
+                    if (selectStatus) {
+                        selectStatus.value = dados.caes[vacina].status;
+                    }
+                });
+
+                // Preencher dados dos gatos
+                Object.keys(dados.gatos).forEach(vacina => {
+                    const inputDate = document.querySelector(`input[data-vacina="${vacina}"]`);
+                    const selectStatus = document.querySelector(`select[data-vacina="${vacina}"]`);
+                    
+                    if (inputDate && dados.gatos[vacina].data) {
+                        inputDate.value = dados.gatos[vacina].data;
+                    }
+                    if (selectStatus) {
+                        selectStatus.value = dados.gatos[vacina].status;
+                    }
+                });
+            }
+        }
+
+        // Coletar dados dos formulários
+        function coletarDados() {
+            const dados = {
+                caes: {},
+                gatos: {},
+                ultimaAtualizacao: new Date().toISOString()
+            };
+
+            // Coletar dados dos cães
+            document.querySelectorAll('#tabelaCaes tr').forEach(linha => {
+                const inputDate = linha.querySelector('input[type="date"]');
+                const selectStatus = linha.querySelector('select');
+                
+                if (inputDate && selectStatus) {
+                    const vacina = inputDate.getAttribute('data-vacina');
+                    dados.caes[vacina] = {
+                        data: inputDate.value,
+                        status: selectStatus.value
+                    };
+                }
+            });
+
+            // Coletar dados dos gatos
+            document.querySelectorAll('#tabelaGatos tr').forEach(linha => {
+                const inputDate = linha.querySelector('input[type="date"]');
+                const selectStatus = linha.querySelector('select');
+                
+                if (inputDate && selectStatus) {
+                    const vacina = inputDate.getAttribute('data-vacina');
+                    dados.gatos[vacina] = {
+                        data: inputDate.value,
+                        status: selectStatus.value
+                    };
+                }
+            });
+
+            return dados;
+        }
+
+        // Salvar dados (simulação de envio para servidor)
+        function salvarDados() {
+            const loading = document.getElementById('loading');
+            const button = document.querySelector('.btn-salvar');
+            
+            // Mostrar loading
+            loading.style.display = 'block';
+            button.disabled = true;
+            button.textContent = 'Salvando...';
+
+            const dados = coletarDados();
+            
+            // Simular envio para servidor
+            setTimeout(() => {
+                // Salvar no localStorage
+                localStorage.setItem('cadernetaVacinacao', JSON.stringify(dados));
+                
+                // Esconder loading
+                loading.style.display = 'none';
+                button.disabled = false;
+                button.textContent = 'Salvar Caderneta';
+                
+                // Mostrar mensagem de sucesso
+                mostrarAlerta('Caderneta salva com sucesso!', 'success');
+                
+                console.log('Dados salvos:', dados);
+            }, 1500);
+        }
+
+        // Mostrar alertas
+        function mostrarAlerta(mensagem, tipo) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alertClass = tipo === 'success' ? 'alert-success' : 'alert-danger';
+            
+            const alertHTML = `
+                <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+                    ${mensagem}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            alertContainer.innerHTML = alertHTML;
+            
+            // Auto-remover após 5 segundos
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('.alert');
+                if (alert) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        // Exportar dados (funcionalidade extra)
+        function exportarDados() {
+            const dados = coletarDados();
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'caderneta-vacinacao.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Limpar todos os dados
+        function limparDados() {
+            if (confirm('Tem certeza que deseja limpar todos os dados?')) {
+                localStorage.removeItem('cadernetaVacinacao');
+                document.querySelectorAll('input[type="date"]').forEach(input => input.value = '');
+                document.querySelectorAll('select').forEach(select => select.value = 'pendente');
+                mostrarAlerta('Dados limpos com sucesso!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>
